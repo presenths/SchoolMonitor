@@ -1,0 +1,73 @@
+﻿@model SchoolMonitor.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Вход";
+    Layout = null; /* Отключаем меню для страницы входа */
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <title>Вход - SchoolMonitor</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            background-color: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            padding: 30px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+            .login-header h3 {
+                font-size: 20px;
+                font-weight: 600;
+                color: #333;
+                margin: 0;
+            }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <div class="login-header">
+            <h3>Вход в систему</h3>
+            <small class="text-muted">Мониторинг успеваемости</small>
+        </div>
+        
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+            
+            <div class="mb-3">
+                <label class="form-label">Логин</label>
+                <input asp-for="Login" class="form-control" />
+                <span asp-validation-for="Login" class="text-danger small"></span>
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label">Пароль</label>
+                <input asp-for="Password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100">Войти</button>
+        </form>
+    </div>
+</body>
+</html>

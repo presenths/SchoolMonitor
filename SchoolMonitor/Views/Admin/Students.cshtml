@@ -1,0 +1,44 @@
+﻿@model IEnumerable<SchoolMonitor.Data.Entities.Student>
+@{
+    ViewData["Title"] = "Ученики и классы";
+}
+
+<h2>Распределение учеников по классам</h2>
+
+<div class="card shadow-sm mt-4">
+    <div class="card-body p-0">
+        <table class="table table-hover table-bordered mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ФИО ученика</th>
+                    <th>Логин</th>
+                    <th>Текущий класс</th>
+                    <th style="width: 350px;">Действие (Перевод)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var student in Model)
+                {
+                    <tr>
+                        <td>@student.User.FullName</td>
+                        <td>@student.User.Login</td>
+                        <td>
+                            <span class="badge bg-secondary fs-6">@student.SchoolClass.Name</span>
+                        </td>
+                        <td>
+                            <form asp-action="AssignStudentToClass" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="studentId" value="@student.Id" />
+                                
+                                <select name="classId" class="form-select form-select-sm" asp-items="ViewBag.Classes">
+                                    <option value=""> Выберите класс </option>
+                                </select>
+                                
+                                <button type="submit" class="btn btn-sm btn-primary text-nowrap">Перевести</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

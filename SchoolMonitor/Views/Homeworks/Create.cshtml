@@ -1,0 +1,30 @@
+﻿@model SchoolMonitor.Data.Entities.Homework
+@{
+    ViewData["Title"] = "Создать ДЗ";
+}
+
+<h2 class="mt-4">Создать домашнее задание</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post" class="card p-4 shadow-sm">
+            <div class="mb-3">
+                <label class="form-label">Предмет</label>
+                <select asp-for="SubjectId" class="form-select" asp-items="ViewBag.Subjects" required></select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Класс</label>
+                <select asp-for="SchoolClassId" class="form-select" asp-items="ViewBag.Classes" required></select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Срок сдачи</label>
+                <input asp-for="DueDate" type="date" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Описание задания</label>
+                <textarea asp-for="Description" class="form-control" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-success w-100">Сохранить</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,54 @@
+﻿@{
+    ViewData["Title"] = "Главная";
+}
+
+<h2>Сводка по системе</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Всего учеников</h5>
+                <p class="card-text fs-3 fw-bold text-dark">@ViewBag.TotalStudents</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Всего учителей</h5>
+                <p class="card-text fs-3 fw-bold text-dark">@ViewBag.TotalTeachers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Выставлено оценок</h5>
+                <p class="card-text fs-3 fw-bold text-dark">@ViewBag.TotalMarks</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">Быстрый доступ</div>
+    <div class="card-body">
+        <p>Вы вошли в систему как <strong>@User.Identity.Name</strong>.</p>
+        
+        @if (ViewBag.Role == "Admin")
+        {
+            <a asp-controller="Admin" asp-action="Users" class="btn btn-primary btn-sm">Управление пользователями</a>
+            <a asp-controller="Reports" asp-action="Index" class="btn btn-outline-secondary btn-sm">Сводный отчет</a>
+        }
+        else if (ViewBag.Role == "Teacher" || ViewBag.Role == "ClassTeacher")
+        {
+            <a asp-controller="Marks" asp-action="Index" class="btn btn-primary btn-sm">Перейти в журнал</a>
+            <a asp-controller="Reports" asp-action="Index" class="btn btn-outline-secondary btn-sm">Сводный отчет</a>
+        }
+        else if (ViewBag.Role == "Student" || ViewBag.Role == "Parent")
+        {
+            <a asp-controller="Student" asp-action="MyGrades" class="btn btn-primary btn-sm">Мои оценки</a>
+        }
+    </div>
+</div>

@@ -1,0 +1,167 @@
+﻿@model IEnumerable<SchoolMonitor.Data.Entities.Mark>
+@{
+    ViewData["Title"] = "Мои оценки";
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-warning">@ViewBag.Error</div>
+}
+else
+{
+    <!-- Шапка профиля -->
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+        <h2>Личный кабинет</h2>
+        <div class="text-end">
+            <h5 class="mb-0">👤 @ViewBag.StudentName</h5>
+            <span class="text-muted">Класс: @ViewBag.ClassName</span>
+        </div>
+    </div>
+
+    <!-- БЛОК С ГРАФИКОМ -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light">
+            <i class="bi bi-graph-up text-primary"></i> Средний балл по предметам
+        </div>
+        <div class="card-body">
+            <canvas id="myChart" style="max-height: 250px;"></canvas>
+        </div>
+    </div>
+
+    <!-- БЛОК С ОЦЕНКАМИ -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light">
+            <i class="bi bi-journal-check text-success"></i> Мои оценки
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Дата</th>
+                        <th>Предмет</th>
+                        <th>Тип работы</th>
+                        <th class="text-center">Оценка</th>
+                        <th>Период</th>
+                        <th>Комментарий</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-muted py-4">Оценок пока нет</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var m in Model)
+                        {
+                            <tr>
+                                <td>@m.Date.ToShortDateString()</td>
+                                <td>@m.Subject.Name</td>
+                                <td>@(m.MarkType == "Current" ? "Текущая" : m.MarkType == "Test" ? "Контрольная" : "Итоговая")</td>
+                                <td class="text-center">
+                                    <span class="badge @(m.Value >= 4 ? "bg-success" : m.Value == 3 ? "bg-warning text-dark" : "bg-danger") fs-6">
+                                        @m.Value
+                                    </span>
+                                </td>
+                                <td>@m.Period.Name</td>
+                                <td>@m.Comment</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- БЛОК ПОСЕЩАЕМОСТИ -->
+    <div class="card shadow-sm mb-5">
+        <div class="card-header bg-light">
+            <i class="bi bi-calendar-check text-primary"></i> Моя посещаемость
+        </div>
+        <div class="card-body p-0">
+            @if (ViewBag.Attendances != null && ((List<SchoolMonitor.Data.Entities.Attendance>)ViewBag.Attendances).Any())
+            {
+                <table class="table table-hover mb-0 text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Дата</th>
+                            <th>Предмет</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var att in ViewBag.Attendances)
+                        {
+                            <tr>
+                                <td>@att.Date.ToShortDateString()</td>
+                                <td>@att.Subject.Name</td>
+                                <td>
+                                    @if (att.Status == "Present")
+                                    {
+                                        <span class="text-success fw-bold">Присутствовал (•)</span>
+                                    }
+                                    else if (att.Status == "AbsentRespectful")
+                                    {
+                                        <span class="text-warning fw-bold">Уважительная (У)</span>
+                                    }
+                                    else if (att.Status == "AbsentUnexcused")
+                                    {
+                                        <span class="text-danger fw-bold">Неуважительная (Н)</span>
+                                    }
+                                    else if (att.Status == "Late")
+                                    {
+                                        <span class="text-info fw-bold">Опоздал (О)</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <div class="p-3 text-muted">Данных о посещаемости пока нет.</div>
+            }
+        </div>
+    </div>
+}
+
+<!-- ПОДКЛЮЧАЕМ CHART.JS ДЛЯ ГРАФИКА -->
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('myChart').getContext('2d');
+        
+        const labels = @Html.Raw(ViewBag.ChartLabels ?? "[]");
+        const values = @Html.Raw(ViewBag.ChartValues ?? "[]");
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Средний балл',
+                    data: values,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)', // Тот самый голубой цвет
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 5,
+                        ticks: { stepSize: 1 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false }
+                }
+            }
+        });
+    </script>
+}

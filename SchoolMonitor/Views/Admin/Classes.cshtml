@@ -1,0 +1,44 @@
+﻿@model IEnumerable<SchoolMonitor.Data.Entities.SchoolClass>
+@{
+    ViewData["Title"] = "Управление классами";
+}
+
+<h2>Классы</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-action="AddClass" method="post" class="row g-2">
+            <div class="col-md-4">
+                <input type="text" name="className" class="form-control" placeholder="Название (например, 9В)" required />
+            </div>
+            <div class="col-md-4">
+                <input type="number" name="gradeLevel" class="form-control" placeholder="Параллель (например, 9)" required />
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">Добавить класс</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<table class="table table-bordered table-sm">
+    <thead>
+        <tr><th>ID</th><th>Название</th><th>Параллель</th><th>Действие</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.Id</td>
+                <td>@c.Name</td>
+                <td>@c.GradeLevel класс</td>
+                <td>
+                    <form asp-action="DeleteClass" method="post" onsubmit="return confirm('Удалить класс?');">
+                        <input type="hidden" name="id" value="@c.Id" />
+                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

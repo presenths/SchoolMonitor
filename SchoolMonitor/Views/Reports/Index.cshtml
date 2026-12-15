@@ -1,0 +1,137 @@
+﻿@model SchoolMonitor.Models.ReportsViewModel
+@{
+    ViewData["Title"] = "Сводный отчет";
+}
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h2>Сводный мониторинг</h2>
+    
+    <!-- Форма фильтрации и экспорта -->
+    <form method="get" class="d-flex gap-2 align-items-center">
+        <label class="fw-bold text-muted me-2">Класс:</label>
+        <select name="classId" class="form-select" style="width: 150px;" onchange="this.form.submit()">
+            <option value="">Все доступные</option>
+            @if (ViewBag.Classes != null)
+            {
+                foreach (var cls in (Microsoft.AspNetCore.Mvc.Rendering.SelectList)ViewBag.Classes)
+                {
+                    if (cls.Selected)
+                    {
+                        <option value="@cls.Value" selected>@cls.Text</option>
+                    }
+                    else
+                    {
+                        <option value="@cls.Value">@cls.Text</option>
+                    }
+                }
+            }
+        </select>
+        
+        <!-- Кнопка экспорта передает текущий classId в контроллер -->
+        <a asp-action="ExportToExcel" asp-route-classId="@ViewBag.SelectedClassId" class="btn btn-success shadow-sm ms-2">
+            <i class="bi bi-download"></i> Скачать в Excel
+        </a>
+    </form>
+</div>
+
+<!-- Вкладки -->
+<ul class="nav nav-tabs" id="myTab" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="marks-tab" data-bs-toggle="tab" data-bs-target="#marks" type="button" role="tab">Успеваемость</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="attendance-tab" data-bs-toggle="tab" data-bs-target="#attendance" type="button" role="tab">Посещаемость</button>
+    </li>
+</ul>
+
+<div class="tab-content" id="myTabContent">
+    <!-- ВКЛАДКА 1: УСПЕВАЕМОСТЬ -->
+    <div class="tab-pane fade show active" id="marks" role="tabpanel">
+        <div class="table-responsive mt-3">
+            <table class="table table-striped table-bordered shadow-sm">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Ученик</th>
+                        <th>Класс</th>
+                        <th>Кол-во оценок</th>
+                        <th>Средний балл</th>
+                        <th>Качество знаний (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.MarksReport.Any())
+                    {
+                        <tr><td colspan="5" class="text-center text-muted py-3">Нет данных для отображения</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var row in Model.MarksReport)
+                        {
+                            <tr>
+                                <td>@row.StudentName</td>
+                                <td>@row.ClassName</td>
+                                <td>@row.CountMarks</td>
+                                <td>
+                                    <strong class="@(row.AvgMark >= 4 ? "text-success" : row.AvgMark >= 3 ? "text-warning" : "text-danger")">
+                                        @row.AvgMark
+                                    </strong>
+                                </td>
+                                <td>
+                                    <strong class="@(row.Quality >= 75 ? "text-success" : row.Quality >= 50 ? "text-warning" : "text-danger")">
+                                        @row.Quality%
+                                    </strong>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ВКЛАДКА 2: ПОСЕЩАЕМОСТЬ -->
+    <div class="tab-pane fade" id="attendance" role="tabpanel">
+        <div class="table-responsive mt-3">
+            <table class="table table-striped table-bordered shadow-sm">
+                <thead class="table-warning">
+                    <tr>
+                        <th>Ученик</th>
+                        <th>Класс</th>
+                        <th>Всего уроков</th>
+                        <th>Присутствовал</th>
+                        <th>Уважительный (У)</th>
+                        <th>Неуважительный (Н)</th>
+                        <th>Опоздал (О)</th>
+                        <th>Посещаемость</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.AttendanceReport.Any())
+                    {
+                        <tr><td colspan="8" class="text-center text-muted py-3">Нет данных для отображения</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.AttendanceReport)
+                        {
+                            <tr>
+                                <td>@item.StudentName</td>
+                                <td>@item.ClassName</td>
+                                <td>@item.TotalLessons</td>
+                                <td class="text-success fw-bold">@item.Present</td>
+                                <td class="text-warning fw-bold">@item.AbsentRespectful</td>
+                                <td class="text-danger fw-bold">@item.AbsentUnexcused</td>
+                                <td class="text-info fw-bold">@item.Late</td>
+                                <td>
+                                    <strong class="@(item.AttendanceRate >= 80 ? "text-success" : item.AttendanceRate >= 50 ? "text-warning" : "text-danger")">
+                                        @item.AttendanceRate%
+                                    </strong>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

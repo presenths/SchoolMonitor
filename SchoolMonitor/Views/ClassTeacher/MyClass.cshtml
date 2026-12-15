@@ -1,0 +1,103 @@
+﻿@using SchoolMonitor.Data.Entities
+@model IEnumerable<Student>
+@{
+    ViewData["Title"] = "Мой класс";
+}
+
+<h2>Мой класс: @ViewBag.ClassName</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-warning">@ViewBag.Error</div>
+}
+else if (Model == null || !Model.Any())
+{
+    <div class="alert alert-info">В вашем классе пока нет учеников.</div>
+}
+else
+{
+    <div class="accordion mt-4 shadow-sm" id="accordionStudents">
+        @foreach (var student in Model)
+        {
+            var totalMarks = student.Marks != null ? student.Marks.Count : 0;
+            var avg = totalMarks > 0 ? Math.Round(student.Marks.Average(m => m.Value), 2) : 0;
+            var quality = totalMarks > 0 ? Math.Round((double)student.Marks.Count(m => m.Value >= 4) / totalMarks * 100, 1) : 0;
+            var absences = student.Attendances != null ? student.Attendances.Count(a => a.Status == "AbsentUnexcused" || a.Status == "AbsentRespectful") : 0;
+
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="heading_@student.Id">
+                    <button class="accordion-button collapsed bg-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapse_@student.Id" aria-expanded="false">
+                        <div class="d-flex w-100 justify-content-between align-items-center pe-4">
+                            <!-- Имя ученика с отступом справа -->
+                            <span class="fw-bold fs-5 me-5">@student.User.FullName</span>
+                            
+                            <!-- Блок статистики -->
+                            <div class="d-flex gap-4 align-items-center">
+                                <span class="text-muted">
+                                    Ср. балл:
+                                    <strong class="@(avg >= 4 ? "text-success" : avg >= 3 ? "text-warning" : "text-danger")">
+                                        @(avg > 0 ? avg.ToString() : "—")
+                                    </strong>
+                                </span>
+                                <span class="text-muted">
+                                    Качество:
+                                    <strong class="@(quality >= 75 ? "text-success" : quality >= 50 ? "text-warning" : "text-danger")">
+                                        @(totalMarks > 0 ? quality + "%" : "—")
+                                    </strong>
+                                </span>
+                                <span class="text-muted">
+                                    Пропуски:
+                                    <strong class="@(absences > 0 ? "text-danger" : "text-success")">@absences</strong>
+                                </span>
+                            </div>
+                        </div>
+                    </button>
+                </h2>
+                <div id="collapse_@student.Id" class="accordion-collapse collapse" aria-labelledby="heading_@student.Id" data-bs-parent="#accordionStudents">
+                    <div class="accordion-body p-0">
+                        @if (student.Marks == null || !student.Marks.Any())
+                        {
+                            <div class="p-3 text-muted fst-italic">У ученика пока нет выставленных оценок.</div>
+                        }
+                        else
+                        {
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Предмет</th>
+                                        <th class="text-center">Кол-во оценок</th>
+                                        <th class="text-center">Средний балл</th>
+                                        <th>Оценки (с датами)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var subjectGroup in student.Marks.GroupBy(m => m.Subject?.Name ?? "Неизвестно").OrderBy(g => g.Key))
+                                    {
+                                        var subAvg = Math.Round(subjectGroup.Average(m => m.Value), 1);
+                                        <tr>
+                                            <td class="align-middle fw-bold">@subjectGroup.Key</td>
+                                            <td class="text-center align-middle">@subjectGroup.Count()</td>
+                                            <td class="text-center align-middle">
+                                                <strong class="@(subAvg >= 4 ? "text-success" : subAvg >= 3 ? "text-warning" : "text-danger")">
+                                                    @subAvg
+                                                </strong>
+                                            </td>
+                                            <td class="align-middle">
+                                                @foreach (var mark in subjectGroup.OrderByDescending(m => m.Date))
+                                                {
+                                                    <span class="badge border text-dark me-1 mb-1" style="font-size: 0.85rem;" title="@mark.Date.ToShortDateString() (Тип: @mark.MarkType)">
+                                                        @mark.Value <small class="text-muted">(@mark.Date.ToString("dd.MM"))</small>
+                                                    </span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

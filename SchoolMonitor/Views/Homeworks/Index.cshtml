@@ -1,0 +1,148 @@
+﻿@model IEnumerable<SchoolMonitor.Data.Entities.Homework>
+@{
+    ViewData["Title"] = "Домашние задания";
+    var mySubmissions = ViewBag.MySubmissions as List<SchoolMonitor.Data.Entities.HomeworkSubmission>;
+    bool isStudent = User.IsInRole("Student");
+    bool isParent = User.IsInRole("Parent");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Домашние задания</h2>
+
+    @if (User.IsInRole("Teacher") || User.IsInRole("ClassTeacher"))
+    {
+        <a asp-action="Create" class="btn btn-outline-success">+ Создать ДЗ</a>
+    }
+</div>
+
+@if (isParent && ViewBag.ChildName != null)
+{
+    <div class="alert alert-light border mb-4">
+        Вы просматриваете успеваемость ребенка: <strong>@ViewBag.ChildName</strong>
+    </div>
+}
+
+@foreach (var hw in Model)
+{
+    <div class="card mb-4 border-secondary">
+        <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+            <span class="fw-bold">@hw.Subject.Name (Класс: @hw.SchoolClass.Name)</span>
+            <span>Срок сдачи: <strong>@hw.DueDate.ToShortDateString()</strong></span>
+        </div>
+        <div class="card-body">
+            <p class="fs-5 mb-3">@hw.Description</p>
+            
+            <!-- БЛОК ДЛЯ УЧЕНИКА И РОДИТЕЛЯ -->
+            @if (isStudent || isParent)
+            {
+                var mySub = mySubmissions?.FirstOrDefault(s => s.HomeworkId == hw.Id);
+                
+                <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded border">
+                    <div>
+                        @if (mySub != null)
+                        {
+                            <span class="text-muted me-2">@(isParent ? "Статус ребенка:" : "Ваш статус:")</span>
+                            <span class="fw-bold text-dark me-3">
+                                @(mySub.Status == "Submitted" ? "На проверке" : mySub.Status == "Accepted" ? "Принято" : mySub.Status == "Rework" ? "На доработке" : "Не выполнено")
+                            </span>
+                            @if (!string.IsNullOrEmpty(mySub.ReviewComment))
+                            {
+                                <span class="text-muted">Комментарий: @mySub.ReviewComment</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="text-muted fst-italic">@(isParent ? "Ребенок еще не сдавал это задание" : "Вы еще не сдавали это задание")</span>
+                        }
+                    </div>
+                    
+                    <!-- Кнопка "Сдать" видна ТОЛЬКО ученику -->
+                    @if (isStudent)
+                    {
+                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#submitModal_@hw.Id">
+                            @(mySub != null ? "Изменить ответ" : "Сдать задание")
+                        </button>
+                    }
+                </div>
+
+                <!-- МОДАЛЬНОЕ ОКНО СДАЧИ (видно только ученику) -->
+                @if (isStudent)
+                {
+                    <div class="modal fade" id="submitModal_@hw.Id" tabindex="-1" aria-labelledby="submitModalLabel_@hw.Id" aria-hidden="true">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="submitModalLabel_@hw.Id">Сдача задания: @hw.Subject.Name</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <form asp-controller="Homeworks" asp-action="Submit" method="post">
+                                    <div class="modal-body">
+                                        <input type="hidden" name="homeworkId" value="@hw.Id" />
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Условие задания:</label>
+                                            <div class="p-2 bg-light border rounded text-muted">@hw.Description</div>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Ваш ответ:</label>
+                                            <textarea name="textAnswer" class="form-control" rows="6" required placeholder="Напишите здесь ваше решение...">@mySub?.TextAnswer</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button>
+                                        <button type="submit" class="btn btn-outline-success">Отправить на проверку</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <!-- БЛОК ДЛЯ УЧИТЕЛЯ (ПРОВЕРКА РАБОТ) -->
+                <h6 class="text-muted border-bottom pb-2">Сдачи учеников:</h6>
+                @if (!hw.Submissions.Any())
+                {
+                    <p class="text-muted fst-italic">Пока никто не сдал.</p>
+                }
+                else
+                {
+                    <table class="table table-sm table-bordered mt-2">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ученик</th>
+                                <th>Дата сдачи</th>
+                                <th>Ответ</th>
+                                <th>Проверка</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var sub in hw.Submissions)
+                            {
+                                <tr>
+                                    <td class="align-middle">@sub.Student.User.FullName</td>
+                                    <td class="align-middle">@sub.SubmittedAt.ToShortDateString()</td>
+                                    <td class="align-middle">@sub.TextAnswer</td>
+                                    <td>
+                                        <form asp-action="Review" method="post" class="d-flex gap-2">
+                                            <input type="hidden" name="submissionId" value="@sub.Id" />
+                                            <select name="status" class="form-select form-select-sm" style="width: 130px;">
+                                                <option value="Accepted" selected="@(sub.Status == "Accepted")">Принято</option>
+                                                <option value="Rework" selected="@(sub.Status == "Rework")">На доработку</option>
+                                                <option value="NotDone" selected="@(sub.Status == "NotDone")">Не выполнено</option>
+                                            </select>
+                                            <input type="text" name="comment" class="form-control form-control-sm" placeholder="Комментарий" value="@sub.ReviewComment" />
+                                            <button type="submit" class="btn btn-sm btn-outline-success">ОК</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            }
+        </div>
+    </div>
+}

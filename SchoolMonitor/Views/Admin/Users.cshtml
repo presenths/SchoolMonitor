@@ -1,0 +1,56 @@
+﻿@model IEnumerable<SchoolMonitor.Data.Entities.User>
+@{
+    ViewData["Title"] = "Управление пользователями";
+}
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h2>Пользователи системы</h2>
+    <a asp-action="CreateUser" class="btn btn-success"><i class="bi bi-plus-lg"></i> Добавить пользователя</a>
+</div>
+
+<table class="table table-hover table-bordered shadow-sm">
+    <thead class="table-dark">
+        <tr>
+            <th>ФИО</th>
+            <th>Логин</th>
+            <th>Роль</th>
+            <th>Статус</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>@user.FullName</td>
+                <td>@user.Login</td>
+                <td>@user.Role</td>
+                <td>
+                    <!-- Статус: вместо яркой плашки — просто цветной текст -->
+                    <span class="fw-bold @(user.IsActive ? "text-success" : "text-danger")">
+                        @(user.IsActive ? "Активен" : "Заблокирован")
+                    </span>
+                </td>
+                <td>
+                    <div class="d-flex gap-2">
+                        <!-- Кнопка изменить: контурная, синяя -->
+                        <a asp-action="EditUser" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary">
+                            Изменить
+                        </a>
+
+                        <!-- Кнопка блокировки: контурная, красная/серая -->
+                        @if (user.Role != "Admin")
+                        {
+                            <form asp-action="ToggleStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@user.Id" />
+                                <button type="submit" class="btn btn-sm @(user.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                                    @(user.IsActive ? "Заблокировать" : "Разблокировать")
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

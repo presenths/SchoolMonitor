@@ -1,0 +1,51 @@
+﻿@model IEnumerable<SchoolMonitor.Data.Entities.TeacherSubjectClass>
+@{
+    ViewData["Title"] = "Назначение преподавателей";
+}
+
+<h2>Назначение преподавателя на предмет</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-action="AssignTeacher" method="post" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Учитель</label>
+                <select name="teacherId" class="form-select" asp-items="ViewBag.Teachers" required></select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Предмет</label>
+                <select name="subjectId" class="form-select" asp-items="ViewBag.Subjects" required></select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Класс</label>
+                <select name="classId" class="form-select" asp-items="ViewBag.Classes" required></select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Назначить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<h4>Текущие назначения</h4>
+<table class="table table-bordered table-sm">
+    <thead>
+        <tr><th>Учитель</th><th>Предмет</th><th>Класс</th><th>Действие</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Teacher.User.FullName</td>
+                <td>@item.Subject.Name</td>
+                <td>@item.SchoolClass.Name</td>
+                <td>
+                    <form asp-action="RemoveAssignment" method="post">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Отменить</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

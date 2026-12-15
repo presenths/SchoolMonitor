@@ -1,0 +1,36 @@
+﻿@model IEnumerable<SchoolMonitor.Data.Entities.Subject>
+@{
+    ViewData["Title"] = "Управление предметами";
+}
+
+<h2>Предметы</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-action="AddSubject" method="post" class="d-flex gap-2">
+            <input type="text" name="subjectName" class="form-control" placeholder="Название нового предмета" required />
+            <button type="submit" class="btn btn-primary">Добавить</button>
+        </form>
+    </div>
+</div>
+
+<table class="table table-bordered table-sm">
+    <thead>
+        <tr><th>ID</th><th>Название</th><th>Действие</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var s in Model)
+        {
+            <tr>
+                <td>@s.Id</td>
+                <td>@s.Name</td>
+                <td>
+                    <form asp-action="DeleteSubject" method="post" onsubmit="return confirm('Удалить предмет?');">
+                        <input type="hidden" name="id" value="@s.Id" />
+                        <button type="submit" class="btn btn-sm btn-danger">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

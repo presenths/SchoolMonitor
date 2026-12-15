@@ -1,0 +1,52 @@
+﻿@model SchoolMonitor.Data.Entities.Mark
+@{
+    ViewData["Title"] = "Редактирование оценки";
+}
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">Редактирование оценки</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Ученик:</strong> @Model.Student.User.FullName</p>
+                <p><strong>Предмет:</strong> @Model.Subject.Name</p>
+                <p><strong>Текущая оценка:</strong> <span class="badge bg-secondary fs-6">@Model.Value</span></p>
+                <hr />
+
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Новая оценка</label>
+                        <select name="value" class="form-select" required>
+                            <option value="5" selected="@(Model.Value == 5)">5 (Отлично)</option>
+                            <option value="4" selected="@(Model.Value == 4)">4 (Хорошо)</option>
+                            <option value="3" selected="@(Model.Value == 3)">3 (Удовлетворительно)</option>
+                            <option value="2" selected="@(Model.Value == 2)">2 (Неудовлетворительно)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Тип работы</label>
+                        <select name="markType" class="form-select" required>
+                            <option value="Current" selected="@(Model.MarkType == "Current")">Текущая</option>
+                            <option value="Test" selected="@(Model.MarkType == "Test")">Контрольная</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Комментарий</label>
+                        <input type="text" name="comment" class="form-control" value="@Model.Comment" />
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a asp-action="Index" class="btn btn-outline-secondary">Отмена</a>
+                        <button type="submit" class="btn btn-warning">Сохранить изменения</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

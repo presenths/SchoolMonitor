@@ -1,0 +1,149 @@
+﻿@model SchoolMonitor.Models.MarksFilterViewModel
+@{
+    ViewData["Title"] = "Журнал оценок";
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<h2>Журнал оценок</h2>
+
+<!-- Форма фильтрации -->
+<div class="card mb-4">
+    <div class="card-body bg-light">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Предмет</label>
+                <select name="subjectId" class="form-select" asp-items="ViewBag.SubjectsFilter">
+                    <option value="">Все предметы</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Класс</label>
+                <select name="classId" class="form-select" asp-items="ViewBag.ClassesFilter">
+                    <option value="">Все классы</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Период</label>
+                <select name="periodId" class="form-select" asp-items="ViewBag.PeriodsFilter">
+                    <option value="">Все периоды</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Применить фильтр</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Блок добавления оценки (ТОЛЬКО ДЛЯ УЧИТЕЛЕЙ) -->
+@if (!isAdmin)
+{
+    <div class="card mb-4 border-secondary">
+        <div class="card-header bg-secondary text-white">
+            Выставить новую оценку
+        </div>
+        <div class="card-body">
+            <form asp-action="Create" method="post" class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Ученик</label>
+                    <select name="StudentId" class="form-select" required asp-items="ViewBag.Students">
+                        <option value="">Выберите ученика</option>
+                    </select>
+                </div>
+                
+                <div class="col-md-3">
+                    <label class="form-label">Предмет</label>
+                    <select name="SubjectId" class="form-select" required asp-items="ViewBag.SubjectsForForm">
+                        <option value="">Предмет</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Период</label>
+                    <select name="PeriodId" class="form-select" required asp-items="ViewBag.PeriodsForForm">
+                        <option value="">Период</option>
+                    </select>
+                </div>
+
+                <div class="col-md-1">
+                    <label class="form-label">Оценка</label>
+                    <select name="Value" class="form-select" required>
+                        <option value="5">5</option>
+                        <option value="4">4</option>
+                        <option value="3">3</option>
+                        <option value="2">2</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Тип</label>
+                    <select name="MarkType" class="form-select" required>
+                        <option value="Current">Текущая</option>
+                        <option value="Test">Контрольная</option>
+                    </select>
+                </div>
+                
+                <div class="col-12 text-end mt-3">
+                    <button type="submit" class="btn btn-outline-primary px-4">Сохранить оценку</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}
+
+<!-- Таблица с оценками -->
+<table class="table table-bordered table-sm bg-white">
+    <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Ученик</th>
+            <th>Предмет</th>
+            <th>Тип</th>
+            <th class="text-center">Оценка</th>
+            <th>Период</th>
+            <th class="text-center">Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Marks.Any())
+        {
+            <tr>
+                <td colspan="7" class="text-center text-muted py-4">Оценок пока нет. Выберите другие фильтры.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var m in Model.Marks)
+            {
+                <tr>
+                    <td>@m.Date.ToShortDateString()</td>
+                    <td>@m.Student.User.FullName</td>
+                    <td>@m.Subject.Name</td>
+                    <td>@(m.MarkType == "Current" ? "Текущая" : m.MarkType == "Test" ? "Контрольная" : "Итоговая")</td>
+                    <td class="text-center fw-bold">
+                        <span class="@(m.Value >= 4 ? "text-success" : m.Value == 3 ? "text-warning" : "text-danger")">
+                            @m.Value
+                        </span>
+                    </td>
+                    <td>@m.Period.Name</td>
+                    <td class="text-center">
+                        <div class="d-flex justify-content-center gap-1">
+                            <!-- Кнопка редактирования -->
+                            <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-primary" title="Редактировать">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            
+                            <!-- Кнопка удаления -->
+                            <form asp-action="Delete" method="post" onsubmit="return confirm('Удалить оценку?');">
+                                <input type="hidden" name="id" value="@m.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Удалить">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

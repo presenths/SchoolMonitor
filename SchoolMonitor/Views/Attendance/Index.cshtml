@@ -1,0 +1,107 @@
+﻿@{
+    ViewData["Title"] = "Посещаемость";
+    var students = ViewBag.Students as List<SchoolMonitor.Data.Entities.Student>;
+    var attendances = ViewBag.Attendances as List<SchoolMonitor.Data.Entities.Attendance>;
+    var dates = ViewBag.Dates as List<DateTime>;
+}
+
+<h2>Журнал посещаемости</h2>
+
+<form method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-md-4">
+        <label class="form-label">Класс</label>
+        <select name="classId" class="form-select" asp-items="ViewBag.Classes">
+            <option value="">Выберите класс</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Предмет</label>
+        <select name="subjectId" class="form-select" asp-items="ViewBag.Subjects">
+            <option value="">Выберите предмет</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-primary w-100">Показать журнал</button>
+    </div>
+</form>
+
+@if (students != null && students.Any() && ViewBag.SelectedClassId != null && ViewBag.SelectedSubjectId != null)
+{
+    <!-- Форма для добавления новой даты (отправляется обычным POST-запросом) -->
+    <div class="card mb-4 bg-light border-secondary">
+        <div class="card-header bg-secondary text-white py-2">
+            Добавить новую отметку
+        </div>
+        <div class="card-body">
+            <form method="post" asp-action="SaveStatus" class="row g-2 align-items-end">
+                <input type="hidden" name="subjectId" value="@ViewBag.SelectedSubjectId" />
+                <div class="col-md-3">
+                    <label class="form-label">Дата</label>
+                    <input type="date" name="date" class="form-control" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Ученик</label>
+                    <select name="studentId" class="form-select" required>
+                        @foreach (var s in students)
+                        {
+                            <option value="@s.Id">@s.User.FullName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Статус</label>
+                    <select name="status" class="form-select" required>
+                        <option value="Present">Присутствовал (•)</option>
+                        <option value="AbsentUnexcused">Н (Неуважительная)</option>
+                        <option value="AbsentRespectful">У (Уважительная)</option>
+                        <option value="Late">О (Опоздал)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-success w-100">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ТАБЛИЦА ЖУРНАЛА -->
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle text-center bg-white">
+            <thead class="table-dark">
+                <tr>
+                    <th class="text-start" style="min-width: 200px;">Ученик</th>
+                    @if (dates != null)
+                    {
+                        @foreach (var d in dates)
+                        {
+                            <th style="min-width: 80px;">@d.ToString("dd.MM")</th>
+                        }
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var student in students)
+                {
+                    <tr>
+                        <td class="text-start fw-bold">@student.User.FullName</td>
+                        @if (dates != null)
+                        {
+                            @foreach (var d in dates)
+                            {
+                                var record = attendances?.FirstOrDefault(a => a.StudentId == student.Id && a.Date.Date == d.Date);
+                                var currentStatus = record?.Status ?? "Present";
+                                <td class="fw-bold fs-5 text-dark">
+                                    @(currentStatus == "Present" ? "•" : currentStatus == "AbsentRespectful" ? "У" : currentStatus == "AbsentUnexcused" ? "Н" : "О")
+                                </td>
+                            }
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else if (ViewBag.SelectedClassId != null)
+{
+    <div class="alert alert-warning">В выбранном классе нет учеников или не выбран предмет.</div>
+}
